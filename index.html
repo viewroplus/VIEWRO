@@ -1710,6 +1710,10 @@
             }
         }
 
+        .offers-dots, .team-dots {
+            display: none;
+        }
+
         @media (max-width: 768px) {
             .navbar {
                 padding: 15px 0;
@@ -1767,6 +1771,80 @@
                 height: 400px;
             }
 
+            /* Newly Added Photos Section - Mobile Slider & Full Image */
+            #offers .portfolio-grid {
+                display: flex !important;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                scroll-snap-type: x mandatory;
+                padding-bottom: 20px;
+                scroll-behavior: smooth;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none; /* Hide scrollbar Firefox */
+            }
+
+            #offers .portfolio-grid::-webkit-scrollbar {
+                display: none; /* Hide scrollbar WebKit */
+            }
+
+            #offers .portfolio-card {
+                flex: 0 0 85%;
+                scroll-snap-align: center;
+                margin-right: 15px; /* Adds a bit of space when scrolling */
+            }
+
+            #offers .portfolio-card > div {
+                height: auto !important;
+            }
+
+            #offers .portfolio-card img {
+                height: auto !important;
+                object-fit: contain !important;
+                max-height: 70vh; /* Just in case it's extremely tall */
+            }
+
+            .team-grid {
+                display: flex !important;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                scroll-snap-type: x mandatory;
+                padding-bottom: 20px;
+                scroll-behavior: smooth;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+
+            .team-grid::-webkit-scrollbar {
+                display: none;
+            }
+
+            .team-grid .team-member {
+                flex: 0 0 85%;
+                scroll-snap-align: center;
+                margin-right: 15px;
+            }
+
+            .offers-dots, .team-dots {
+                display: flex;
+                justify-content: center;
+                gap: 8px;
+                margin-top: 20px;
+            }
+
+            .offers-dot, .team-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: #ccc;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+            .offers-dot.active, .team-dot.active {
+                background: var(--primary);
+                width: 20px;
+                border-radius: 4px;
+            }
 
             /* Coll Image Section Common */
             #collimage-section {
@@ -1906,8 +1984,7 @@
                 grid-template-columns: 1fr;
             }
 
-            .services-grid,
-            .team-grid {
+            .services-grid {
                 grid-template-columns: 1fr;
             }
 
@@ -2081,9 +2158,9 @@
     </section>
 
     <!-- Newly Added Photos Section -->
-    <section id="offers" style="background: var(--light); padding: 80px 0;">
-        <div class="container">
-            <div class="portfolio-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+    <section id="offers" style="background: var(--light); padding: 80px 0; position: relative;">
+        <div class="container" style="position: relative;">
+            <div class="portfolio-grid" id="offersGrid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
                 <div class="portfolio-card" style="box-shadow: 0 15px 40px rgba(0,0,0,0.1); border-radius: 20px;">
                     <div style="height: 500px; overflow: hidden; border-radius: 20px;">
                         <img src="Add/1.jpg" alt="Showcase 1"
@@ -2109,6 +2186,7 @@
                     </div>
                 </div>
             </div>
+            <div class="offers-dots" id="offersDots"></div>
         </div>
     </section>
 
@@ -2549,12 +2627,12 @@
 
     <!-- Team Section -->
     <section id="team">
-        <div class="container">
+        <div class="container" style="position: relative;">
             <div class="section-title">
                 <h2>Our Team</h2>
                 <p>Meet the talented individuals behind VIEWRO who bring creativity and expertise to every project.</p>
             </div>
-            <div class="team-grid">
+            <div class="team-grid" id="teamGrid">
                 <div class="team-member">
                     <div class="member-image">
                         <img src="Team/OMETH.jpg" alt="Ometh Withmal" loading="lazy" decoding="async">
@@ -2604,6 +2682,7 @@
                     </div>
                 </div>
             </div>
+            <div class="team-dots" id="teamDots"></div>
         </div>
     </section>
 
@@ -3534,6 +3613,78 @@ Thank you!`;
             // close modal after opening WA
             closeBookingModal();
         });
+
+        // Offers Slider Dots Logic
+        const offersGrid = document.getElementById('offersGrid');
+        const offersDotsContainer = document.getElementById('offersDots');
+
+        if (offersGrid && offersDotsContainer) {
+            const offerCards = offersGrid.querySelectorAll('.portfolio-card');
+            
+            offerCards.forEach((_, index) => {
+                const dot = document.createElement('div');
+                dot.classList.add('offers-dot');
+                if (index === 0) dot.classList.add('active');
+                
+                dot.addEventListener('click', () => {
+                    const card = offerCards[index];
+                    const scrollLeft = card.offsetLeft - offersGrid.offsetLeft;
+                    offersGrid.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+                });
+                
+                offersDotsContainer.appendChild(dot);
+            });
+
+            offersGrid.addEventListener('scroll', () => {
+                const scrollLeft = offersGrid.scrollLeft;
+                const cardWidth = offerCards[0].offsetWidth + 30; // 30 is approx gap
+                const activeIndex = Math.min(
+                    offerCards.length - 1, 
+                    Math.max(0, Math.round(scrollLeft / cardWidth))
+                );
+                
+                const dots = offersDotsContainer.querySelectorAll('.offers-dot');
+                dots.forEach((dot, index) => {
+                    dot.classList.toggle('active', index === activeIndex);
+                });
+            });
+        }
+
+        // Team Slider Dots Logic
+        const teamGrid = document.getElementById('teamGrid');
+        const teamDotsContainer = document.getElementById('teamDots');
+
+        if (teamGrid && teamDotsContainer) {
+            const teamMembers = teamGrid.querySelectorAll('.team-member');
+            
+            teamMembers.forEach((_, index) => {
+                const dot = document.createElement('div');
+                dot.classList.add('team-dot');
+                if (index === 0) dot.classList.add('active');
+                
+                dot.addEventListener('click', () => {
+                    const member = teamMembers[index];
+                    const scrollLeft = member.offsetLeft - teamGrid.offsetLeft;
+                    teamGrid.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+                });
+                
+                teamDotsContainer.appendChild(dot);
+            });
+
+            teamGrid.addEventListener('scroll', () => {
+                const scrollLeft = teamGrid.scrollLeft;
+                const memberWidth = teamMembers[0].offsetWidth + 15; // 15 is margin-right
+                const activeIndex = Math.min(
+                    teamMembers.length - 1, 
+                    Math.max(0, Math.round(scrollLeft / memberWidth))
+                );
+                
+                const dots = teamDotsContainer.querySelectorAll('.team-dot');
+                dots.forEach((dot, index) => {
+                    dot.classList.toggle('active', index === activeIndex);
+                });
+            });
+        }
     </script>
 </body>
 
